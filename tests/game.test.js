@@ -1386,3 +1386,14 @@ describe('pets as full party members', () => {
     assert.ok(g.ev('Object.keys(gameState.hired).every(k=>asg(k).k=="war")'));
   });
 });
+
+describe('shared xp', () => {
+  it('a working member gives you a share of the skill xp', () => {
+    const g = load({ seed: 8 });
+    g.ev(`gameState.sp='Badger';gameState.hired={mole:1};gameState.bench={};gameState.mt={mole:{k:'s',id:ACHIEVEMENTS.find(a=>a.sk=='Mining'&&a.lv==1).id}};gameState.cx.mole=XT[10]`);
+    const x0 = g.ev('gameState.xp.Mining'), a = g.ev(`ACHIEVEMENTS.find(a=>a.sk=='Mining'&&a.lv==1).xp`);
+    g.ev(`memAct('mole',gameState.mt.mole)`);
+    const gain = g.ev('gameState.xp.Mining') - x0;
+    assert.ok(Math.abs(gain - a * g.ev('MEM_SHARE')) < 1e-6, 'share of the action xp: ' + gain + ' vs ' + a);
+  });
+});

@@ -1,6 +1,6 @@
 import { gameState, say } from './00-state';
 import { X } from './registry';
-import { AR, COMBAT_SKILLS, FOOD, GL, GN, GP, MEMBERS, IT, LD, LT, GATHER_SKILLS, SP, SELL_VALUE, W, XT, cb, cl, fighters, ldx, lv, mxp, petRoll, skPet, useMats, weak } from './01-species-pets';
+import { AR, COMBAT_SKILLS, FOOD, GL, GN, GP, MEMBERS, IT, LD, LT, GATHER_SKILLS, SP, SELL_VALUE, W, XT, cb, cl, fighters, ldx, lv, mxp, shareXp, petRoll, skPet, useMats, weak } from './01-species-pets';
 import { ENEMIES, RF, ZN, gateOk, zoneOpen } from './02-gear-data';
 import { armor, loadoutView } from './04-loadout';
 import { autoEq, istat, price, reqText } from './05-combat';
@@ -59,7 +59,7 @@ export function craftDone(id:string,mk?:any){
   if(it.tier>=8&&!gateOk(it.tier-7)){if(mk)gameState.mt[mk]={k:'idle'};else gameState.cur=null;return}
   if(!useMats(r,sk)){if(mk){gameState.mt[mk]={k:'idle'};say(MEMBERS[mk].n+' ran out of materials for '+it.n+'.')}else{gameState.cur=null;say('Out of materials for '+it.n+'.')}return}
   skPet(sk);
-  if(mk){mxp(mk,x*.6);ldx(x*.5)}else{const b=lv(gameState.xp[sk]);gameState.xp[sk]+=x*(1+cb('xp',sk));if(lv(gameState.xp[sk])>b)say(sk+' reaches level '+lv(gameState.xp[sk])+'.')}
+  if(mk){mxp(mk,x*.6);ldx(x*.5);shareXp(sk,x)}else{const b=lv(gameState.xp[sk]);gameState.xp[sk]+=x*(1+cb('xp',sk));if(lv(gameState.xp[sk])>b)say(sk+' reaches level '+lv(gameState.xp[sk])+'.')}
   if(!gameState.own[id]){gameState.own[id]=1;say((mk?MEMBERS[mk].n+' crafted ':'Crafted ')+it.n+'.');autoEq(id)}else gameState.a+=scrap(it.tier);
 }
 export function newTask(){
@@ -104,7 +104,7 @@ export function cookDone(id:string,mk?:any){
   const b=lv(gameState.xp.Cooking),burnt=Math.random()<burn(d);
   if(burnt){if(!mk&&Math.random()<.2)say('You burn the '+d.n.toLowerCase()+'.');return}
   gameState.inv[d.n]=(gameState.inv[d.n]||0)+(mk?X.famCut(mk,1):1);skPet('Cooking');
-  if(mk){mxp(mk,d.xp*.6);ldx(d.xp*.5);return}
+  if(mk){mxp(mk,d.xp*.6);ldx(d.xp*.5);shareXp('Cooking',d.xp);return}
   gameState.xp.Cooking+=d.xp*(SP[gameState.sp!]=='Cooking'?1.15:1)*(b>=99?1.1:1)*(1+cb('xp','Cooking'));
   const a=lv(gameState.xp.Cooking);if(a>b)say('Cooking reaches level '+a+'.'+Object.keys(DISH).filter(k=>DISH[k].lv==a).map(k=>' Unlocked: '+DISH[k].n+'.').join(''));
 }

@@ -1,6 +1,6 @@
 import { gameState, say } from './00-state';
 import { X } from './registry';
-import { BD, CRS, DISHES, GATHER_SKILLS, FOOD, GN, MEMBERS, IT, REQ, SL, SELL_VALUE, WA, cb, ldx, lv, mxp, skPet, useMats, OFF } from './01-species-pets';
+import { BD, CRS, DISHES, GATHER_SKILLS, FOOD, GN, MEMBERS, IT, REQ, SL, SELL_VALUE, WA, cb, ldx, lv, mxp, shareXp, skPet, useMats, OFF } from './01-species-pets';
 // Gear: slots, grips, grades, items. (Script-mode file: all src/*.ts share one global scope and are concatenated in filename order.)
 // ---------- expanded gear: legs, necklaces, rings, cloaks
 export const PRE=['Twig','Hide','Moss','Moonsteel','Amber','Frostglass','Sunforged','Starbound','Deepwood','Wyrmscale','Eclipse'];
@@ -78,7 +78,7 @@ export function refineDone(id:string,mk?:any){
   if(!useMats(refRecipe(id),f.sk)){if(mk){gameState.mt[mk]={k:'idle'};say(MEMBERS[mk].n+' ran out of materials for '+f.n+'.')}else{gameState.cur=null;say('Out of materials for '+f.n+'.')}return}
   gameState.inv[f.n]=(gameState.inv[f.n]||0)+(mk?X.famCut(mk,1):1);skPet(f.sk);
   const x=[1800,3200,5600][f.t-8];
-  if(mk){mxp(mk,x*.6);ldx(x*.5)}else{const b=lv(gameState.xp[f.sk]);gameState.xp[f.sk]+=x*(1+cb('xp',f.sk));if(lv(gameState.xp[f.sk])>b)say(f.sk+' reaches level '+lv(gameState.xp[f.sk])+'.')}
+  if(mk){mxp(mk,x*.6);ldx(x*.5);shareXp(f.sk,x)}else{const b=lv(gameState.xp[f.sk]);gameState.xp[f.sk]+=x*(1+cb('xp',f.sk));if(lv(gameState.xp[f.sk])>b)say(f.sk+' reaches level '+lv(gameState.xp[f.sk])+'.')}
 }
 // protected items
 export const KP:Record<string,number>={};ZN.forEach(z=>{if(z[6])KP[z[6]]=1});Object.keys(RFN).forEach(id=>KP[RFN[id].n]=1);DISHES.forEach(d=>KP[d.tr]=1);

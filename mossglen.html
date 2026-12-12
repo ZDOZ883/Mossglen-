@@ -220,6 +220,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
     LT: () => LT,
     MEMBERS: () => MEMBERS,
     MEM_BASE: () => MEM_BASE,
+    MEM_SHARE: () => MEM_SHARE,
     OFF: () => OFF,
     PB: () => PB,
     PETS: () => PETS,
@@ -267,6 +268,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
     pm: () => pm,
     roster: () => roster,
     set_FXC: () => set_FXC,
+    shareXp: () => shareXp,
     sicOn: () => sicOn,
     sigPk: () => sigPk,
     skPet: () => skPet,
@@ -490,6 +492,12 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
     return s ? mst(k)[s] : cl(k);
   };
   var pk = (n) => Math.min({ taken: 0.22, speed: 0.4 }[n] || 99, fighters().reduce((s, k) => s + ((MEMBERS[k].pk[n] || 0) + sigPk(k, n)) * fw(k) * (1 + (plv(k, n) - 1) * 0.02) * (1 + kit(k)) * pm() * (MEMBERS[k].pet ? 1.25 : 1), 0));
+  var MEM_SHARE = 0.15;
+  function shareXp(sk, x) {
+    const b = lv(gameState.xp[sk]);
+    gameState.xp[sk] += x * MEM_SHARE;
+    if (lv(gameState.xp[sk]) > b) say(sk + " reaches level " + lv(gameState.xp[sk]) + ".");
+  }
   function mxp(k, x) {
     const b = cl(k);
     gameState.cx[k] = (gameState.cx[k] || 0) + x * (MEMBERS[k].pet ? 1.5 : 1);
@@ -756,6 +764,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
     if (mk) {
       mxp(mk, x * 0.6);
       ldx(x * 0.5);
+      shareXp(f.sk, x);
     } else {
       const b = lv(gameState.xp[f.sk]);
       gameState.xp[f.sk] += x * (1 + cb("xp", f.sk));
@@ -2402,6 +2411,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
     if (mk) {
       mxp(mk, x * 0.6);
       ldx(x * 0.5);
+      shareXp(sk, x);
     } else {
       const b = lv(gameState.xp[sk]);
       gameState.xp[sk] += x * (1 + cb("xp", sk));
@@ -2512,6 +2522,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
     if (mk) {
       mxp(mk, d.xp * 0.6);
       ldx(d.xp * 0.5);
+      shareXp("Cooking", d.xp);
       return;
     }
     gameState.xp.Cooking += d.xp * (SP[gameState.sp] == "Cooking" ? 1.15 : 1) * (b >= 99 ? 1.1 : 1) * (1 + cb("xp", "Cooking"));
@@ -2625,6 +2636,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
       hrCount(a, pn);
       mxp(k, a.xp * 0.6);
       ldx(a.xp * 0.5);
+      shareXp(a.sk, a.xp);
     } else if (TASKS[t.k] && TASKS[t.k].mact) TASKS[t.k].mact(k, t);
     else if (t.k == "k") cookDone(t.id, k);
     else if (t.k == "f") {
@@ -3332,6 +3344,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
   }, name: () => "Tending the farm", valid: () => true, mname: () => "Tending the farm", mdur: (k) => 30 / mspd(k), mact: (k) => {
     mxp(k, 8);
     ldx(4);
+    shareXp("Farming", 8);
   } };
   var plots = () => {
     const a = gameState.farm = gameState.farm || [];
@@ -3642,6 +3655,7 @@ window.addEventListener('error',function(e){var a=document.getElementById('app')
     const hs = Object.keys(gameState.hired), l = LD(), sl = slots();
     let h = '<h2>Your party</h2><p class="sub">Leadership ' + l + " \xB7 " + nsl() + " of " + sl + " slots \xB7 members work at " + Math.round(bspd() * 100) + "% of your speed. Raise Leadership for more slots and faster work.</p>";
     h += "<p>Party power: <b>" + power() + '</b> <span class="mu" style="display:inline">(half your total levels, plus members fighting with you)</span></p>';
+    h += '<p class="mu">Members at work pass ' + Math.round(MEM_SHARE * 100) + "% of their skill xp on to you.</p>";
     {
       const sk = gameState.sic && sicOn() ? sicBuff(gameState.sic) : null;
       h += '<p class="mu">' + (sk ? "<b>Second in command: " + MEMBERS[gameState.sic].n + "</b> \xB7 " + sk.n + ": " + sk.d + (sk.s > 1 ? " (scaled by level)" : "") + "." : "Name a fighting recruit second in command for a party buff.") + "</p>";

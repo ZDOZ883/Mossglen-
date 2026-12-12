@@ -1,6 +1,6 @@
 import { gameState, say, TASKS } from './00-state';
 import { X } from './registry';
-import { COMBAT_SKILLS, DISHES, FOOD, GL, MEMBERS, HK, IT, LD, LT, PETS, PB, REQ, GATHER_SKILLS, SP, SPX, SELL_VALUE, asg, cb, cl, lv, KITSIG, kit, kitNext, kitTier, mst, nsl, pm, roster, known, spTxt, sicOn } from './01-species-pets';
+import { COMBAT_SKILLS, DISHES, FOOD, GL, MEMBERS, HK, IT, LD, LT, PETS, PB, REQ, GATHER_SKILLS, SP, SPX, SELL_VALUE, asg, cb, cl, lv, KITSIG, kit, kitNext, kitTier, mst, nsl, pm, roster, known, spTxt, sicOn, MEM_SHARE } from './01-species-pets';
 import { sicBuff } from './08-party-state';
 import { OUTFIT_SK, OUT_TIERS, outPerkTxt } from './02-outfits';
 import { AF, BWEAPONS, CE, KEEPX, ZN, dropTier, uniqLine, KEEP, KP, PRE, RF, RFN, gateOk, refRecipe } from './02-gear-data';
@@ -80,6 +80,7 @@ export function partyView(){
   const hs=Object.keys(gameState.hired),l=LD(),sl=slots();
   let h='<h2>Your party</h2><p class="sub">Leadership '+l+' · '+nsl()+' of '+sl+' slots · members work at '+Math.round(bspd()*100)+'% of your speed. Raise Leadership for more slots and faster work.</p>';
   h+='<p>Party power: <b>'+power()+'</b> <span class="mu" style="display:inline">(half your total levels, plus members fighting with you)</span></p>';
+  h+='<p class="mu">Members at work pass '+Math.round(MEM_SHARE*100)+'% of their skill xp on to you.</p>';
   {const sk=gameState.sic&&sicOn()?sicBuff(gameState.sic):null;h+='<p class="mu">'+(sk?'<b>Second in command: '+MEMBERS[gameState.sic!].n+'</b> · '+sk.n+': '+sk.d+(sk.s>1?' (scaled by level)':'')+'.':'Name a fighting recruit second in command for a party buff.')+'</p>'}
   if(roster().length>1)h+='<div class="chips"><small style="align-self:center">Auto-fill the party:</small><button data-auto="stats">Best stats</button><button data-auto="level">Highest level</button></div><p class="mu">Seats the strongest recruits and pets in your open slots. Specialists and anyone on an expedition stay put.</p>';
   if(!roster().length)h+='<p class="mu">No one has joined yet. Recruit your first member below.</p>';

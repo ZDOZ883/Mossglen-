@@ -1,6 +1,6 @@
 import { FXSRC, GATHERED, gameState, TASKS, TICKS, say } from './00-state';
 import { X } from './registry';
-import { COMBAT_SKILLS, GL, GATHER_SKILLS, SELL_VALUE, cb, ldx, lv, mxp, skPet, useMats } from './01-species-pets';
+import { COMBAT_SKILLS, GL, GATHER_SKILLS, SELL_VALUE, cb, ldx, lv, mxp, shareXp, skPet, useMats } from './01-species-pets';
 import { KEEPX, gateOk } from './02-gear-data';
 import { MEMBERS } from './01-species-pets';
 import { assign } from './08-party-state';
@@ -24,7 +24,7 @@ export const growMs = (i: number, mulch: boolean) => Math.round(CROPSECS[i] * 10
 // Party members can tend the farm: each one adds a share of your speed to every growing plot, up to double speed.
 export const farmhands = () => Object.keys(gameState.hired).filter(k => gameState.mt[k] && gameState.mt[k].k == 'm');
 export const tendRate = () => Math.min(1, farmhands().reduce((s, k) => s + mspd(k) * .4, 0) * (gameState.hired.dormouse ? 1.5 : 1));
-TASKS.m = { sk: 'Farming', dur: () => 30, done: () => {}, name: () => 'Tending the farm', valid: () => true, mname: () => 'Tending the farm', mdur: (k: string) => 30 / mspd(k), mact: (k: string) => { mxp(k, 8); ldx(4); } };
+TASKS.m = { sk: 'Farming', dur: () => 30, done: () => {}, name: () => 'Tending the farm', valid: () => true, mname: () => 'Tending the farm', mdur: (k: string) => 30 / mspd(k), mact: (k: string) => { mxp(k, 8); ldx(4); shareXp('Farming', 8); } };
 export const plots = () => { const a: any[] = gameState.farm = gameState.farm || []; while (a.length < PLOT_LV.length) a.push(null); return a; };
 
 function plant(i: number): boolean {
