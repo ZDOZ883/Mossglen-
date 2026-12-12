@@ -1397,3 +1397,22 @@ describe('shared xp', () => {
     assert.ok(Math.abs(gain - a * g.ev('MEM_SHARE')) < 1e-6, 'share of the action xp: ' + gain + ' vs ' + a);
   });
 });
+
+describe('head farmer', () => {
+  it('harvests ripe plots and replants the same crop', () => {
+    const g = load({ seed: 12 });
+    g.ev(`gameState.sp='Badger';gameState.xp.Farming=XT[30];gameState.hired={mole:1};gameState.bench={};gameState.mt={mole:{k:'m'}};gameState.inv[CROPS[0][1]]=5;gameState.farm=[];plots()`);
+    g.click({ farm: 'plant:0' });
+    assert.equal(g.ev('plots()[0].c'), 0);
+    g.ev(`plots()[0].ready=Date.now()-1`);
+    g.ev(`TICKS.forEach(f=>f(1,true))`);
+    const crops0 = g.ev(`gameState.inv[CROPS[0][0]]||0`);
+    g.click({ farm: 'head:mole' });
+    assert.equal(g.ev('gameState.hfarm'), 'mole');
+    g.ev(`plots()[0].ready=Date.now()-1;gameState.inv[CROPS[0][1]]=3`);
+    g.ev(`TICKS.forEach(f=>f(1,true))`);
+    assert.ok(g.ev(`(gameState.inv[CROPS[0][0]]||0)`) > crops0, 'crops were harvested');
+    assert.equal(g.ev('plots()[0].c'), 0, 'and the same crop planted again');
+    assert.ok(g.ev('plots()[0].ready') > Date.now());
+  });
+});

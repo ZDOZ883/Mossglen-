@@ -52,7 +52,8 @@ export function farmAct(arg: string) {
   else if (k == 'all') { let n = 0; while (plant(+v)) n++; if (!n) say('No free plot or no seeds for that.'); }
   else if (k == 'harvest') harvest(+v);
   else if (k == 'harvestall') a.forEach((p, j) => { if (p) harvest(j); });
-  else if (k == 'tend') assign(v, 'm', 'f');
+  else if (k == 'tend') { assign(v, 'm', 'f'); if (gameState.hfarm == v && !(gameState.mt[v] && gameState.mt[v].k == 'm')) gameState.hfarm = null; }
+  else if (k == 'head') gameState.hfarm = gameState.hfarm == v ? null : v;
   else if (k == 'mulch') { const p = a[+v]; if (p && !p.mulch && (gameState.inv.twigs || 0) >= 3 && Date.now() < p.ready) { gameState.inv.twigs -= 3; p.mulch = true; p.ready = Date.now() + Math.round((p.ready - Date.now()) * .75); } }
 }
 // Foraging turns up seeds: the higher your level, the better the seeds you can find.
@@ -76,7 +77,8 @@ export function farmPage() {
   }).join('');
   if (ready) h += '<p><button class="btn" data-farm="harvestall:0">Harvest everything that is ready</button></p>';
   const hs = Object.keys(gameState.hired);
-  if (hs.length) h += '<h2>Farmhands' + (tendRate() ? ' · crops grow ' + Math.round(tendRate() * 100) + '% faster' : '') + '</h2>' + hs.map(k => { const on = gameState.mt[k] && gameState.mt[k].k == 'm'; return '<div class="row"><span>' + MEMBERS[k].n + '<small>' + (on ? 'Tending the farm · adds ' + Math.round(mspd(k) * 40) + '% growth speed' : 'Busy elsewhere or resting') + '</small></span><button class="btn" data-farm="tend:' + k + '">' + (on ? 'Stop' : 'Tend') + '</button></div>'; }).join('');
+  if (hs.length) h += '<p class="mu">' + (headFarmer() ? MEMBERS[headFarmer()!].n + ' is head farmer: ripe plots are harvested and replanted with the same crop while seeds last.' : 'Name a farmhand head farmer and they will harvest ripe plots and replant the same crop for you.') + '</p>';
+  if (hs.length) h += '<h2>Farmhands' + (tendRate() ? ' · crops grow ' + Math.round(tendRate() * 100) + '% faster' : '') + '</h2>' + hs.map(k => { const on = gameState.mt[k] && gameState.mt[k].k == 'm'; return '<div class="row"><span>' + MEMBERS[k].n + '<small>' + (on ? 'Tending the farm · adds ' + Math.round(mspd(k) * 40) + '% growth speed' : 'Busy elsewhere or resting') + '</small></span><button class="btn" data-farm="tend:' + k + '">' + (on ? 'Stop' : 'Tend') + '</button>' + (on ? '<button class="btn' + (gameState.hfarm == k ? ' on' : '') + '" data-farm="head:' + k + '">' + (gameState.hfarm == k ? '✓ Head farmer' : 'Head farmer') + '</button>' : '') + '</div>'; }).join('');
   h += '<h2>Seeds</h2>' + CROPS.map((c, i) => {
     if (l < GL[Math.max(0, i - 1)]) return '';
     const sd = gameState.inv[c[1]] || 0, ok = cropOk(i), free = a.some((p, j) => j < np && !p);
@@ -120,6 +122,13 @@ FXSRC.push(() => {
   const o: FxEntry[] = [], b = buffs(), now = Date.now();
   Object.keys(b).forEach(id => { if (b[id] > now && POT[id]) POT[id].fx.forEach((e) => (e[2] == null ? [null] : e[2]).forEach((sk: string | null) => o.push({ k: e[0], v: e[1], sk }))); });
   return o;
+});
+// Head farmer: a member who is tending the farm also harvests whatever is ready and replants the same crop, so long as there are seeds.
+export const headFarmer = () => { const k = gameState.hfarm; return k && gameState.hired[k] && gameState.mt[k] && gameState.mt[k].k == 'm' ? k : null; };
+TICKS.push(() => {
+  if (!headFarmer()) return;
+  const a = plots(), n = plotsOpen(), now = Date.now();
+  for (let j = 0; j < n; j++) { const p = a[j]; if (p && now >= p.ready) { const c = p.c; harvest(j); plant(c); } }
 });
 TICKS.push((dt, quiet) => {
   const now = Date.now(), b = buffs(); let changed = false;
